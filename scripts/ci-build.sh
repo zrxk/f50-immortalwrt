@@ -345,6 +345,7 @@ C=$WORK/custom
 rm -rf "$C"
 mkdir -p "$C/themes" "$C/modules-5.4" "$C/modules-$KV_LTS_SERIES" "$C/modules-$KV_STABLE_SERIES"
 cp "$HERE/scripts/customize-rootfs.sh" "$C/"
+cp "$HERE/assets/argon-bg1.webp" "$C/"          # zrxk fork: default Argon login background
 cp "$IN"/themes/*.apk "$C/themes/"
 cp -a "$IN/out/." "$C/modules-5.4/"                                          # 5.4: reused modules
 cp -a "$SRC/upstream/out/." "$C/modules-$KV_LTS_SERIES/"                     # LTS: fresh build

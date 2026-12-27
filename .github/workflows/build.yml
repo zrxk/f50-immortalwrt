@@ -43,6 +43,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/**'
+      - 'assets/**'
       - 'inputs/**'
       - '.github/workflows/build.yml'
       - '.gitignore'
@@ -70,6 +71,7 @@ jobs:
       lts: ${{ steps.decide.outputs.lts }}
       wrt: ${{ steps.decide.outputs.wrt }}
       ref: ${{ steps.decide.outputs.ref }}
+      key: ${{ steps.decide.outputs.key }}
     steps:
       - uses: actions/checkout@v4
 
@@ -165,7 +167,10 @@ jobs:
           for v in $extra; do rel="$rel-k$v"; done
           tag="$rel-$(date -u +%Y%m%d)"
           last=$(python3 -c 'import json;print(json.load(open("state/last-build.json"))["key"])' 2>/dev/null || echo none)
-          key="$rel/$lts/$ref"
+          # zrxk fork: include the local customization in the build identity, so changing
+          # the Argon background or the customization scripts triggers a rebuild.
+          custom_key=$(find scripts assets -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          key="$rel/$lts/$ref/$custom_key"
           echo "key=$key" >> "$GITHUB_OUTPUT"
           echo "rel=$rel" >> "$GITHUB_OUTPUT"
           echo "stable=$stable" >> "$GITHUB_OUTPUT"
@@ -222,7 +227,7 @@ jobs:
       - name: Record the build
         run: |
           set -euo pipefail
-          key="${{ needs.plan.outputs.rel }}/${{ needs.plan.outputs.lts }}/${{ needs.plan.outputs.ref }}"
+          key="${{ needs.plan.outputs.key }}"
           mkdir -p state
           python3 - "$key" <<'PY'
           import json, sys, datetime

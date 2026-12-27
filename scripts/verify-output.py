@@ -126,6 +126,12 @@ with tarfile.open(A / 'mu300-openwrt-rootfs.tar.gz', 'r:gz') as tf:
     for required in ('opt/mu300/bin/mu300-next-boot', 'opt/mu300/bin/mobile-data', 'opt/mu300/bin/led-status', 'opt/mu300/bin/mu300-sms', 'www/luci-static/resources/view/mu300/home.js', 'www/luci-static/aurora/main.css'):
         assert required in members, required
     assert any(path in members for path in ('www/luci-static/argon/cascade.css', 'www/luci-static/argon/css/cascade.css')), 'Argon CSS missing'
+    bg = 'www/luci-static/argon/img/bg1.webp'
+    assert bg in members, 'Custom Argon background missing'
+    assert hashlib.sha256(tf.extractfile(members[bg]).read()).hexdigest() == \
+        '87b26941ee2a5499f719c8ac63505de7cb2a48594db9dbef2406092ea0225e6c', 'Custom Argon background changed'
+    assert 'img/bg1.webp' in text('usr/share/ucode/luci/template/themes/argon/sysauth.ut'), \
+        'Argon login template does not use img/bg1.webp'
     for translation in ('base', 'firewall', 'package-manager'):
         assert f'usr/lib/lua/luci/i18n/{translation}.zh-cn.lmo' in members, translation
     assert members['usr/bin/wget'].issym() and members['usr/bin/wget'].linkname == '/bin/uclient-fetch', 'Build-only wget wrapper leaked'

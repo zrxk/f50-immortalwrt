@@ -11,6 +11,16 @@ This repository contains **only the build**: no phone home, no device access, no
 Every file in this repository, and everything a build produces, is described in
 [FILES.md](FILES.md).
 
+## zrxk fork customization
+
+This is a fork of [PwnKY/f50-immortalwrt-ci](https://github.com/PwnKY/f50-immortalwrt-ci)
+for personal use. The functional change is the default Argon login background:
+`assets/argon-bg1.webp` is installed as `/www/luci-static/argon/img/bg1.webp` and the
+theme's `sysauth.ut` is patched to reference `img/bg1.webp`. The output verifier checks
+both the image digest and that template reference. Everything else (ImmortalWrt base,
+mainline kernels, port overlays, Argon/Aurora themes, Chinese LuCI, timezone) follows the
+upstream build.
+
 ## What it produces
 
 `dist/immortalwrt-<wrt>-k<stable>[-k<opt-in>...]/assets/v<wrt>/` — the files the portable
@@ -26,10 +36,11 @@ installer and the device updater expect, with `SHA256SUMS`:
 | `mu300-update` | the pinned tree's own updater with `scripts/local-adaptations.patch` (the same file the rootfs carries; it offers 5.4, 6.18, 7.2 and 7.3) |
 | `SHA256SUMS` | generated here |
 
-The image ships Chinese LuCI, Argon as the default theme with Aurora retained, and
-Asia/Shanghai with `country=CN`. It contains **no** VPN engine, no vendor firmware, no
-Android subset, no GPU blobs, no device credentials and no host keys; those stay on the
-device and are added by the installer.
+The image ships Chinese LuCI, Argon as the default theme with Aurora retained, the
+custom Argon login background from `assets/argon-bg1.webp`, and Asia/Shanghai with
+`country=CN`. It contains **no** VPN engine, no vendor firmware, no Android subset, no GPU
+blobs, no device credentials and no host keys; those stay on the device and are added by
+the installer.
 
 Every input is checked against a pinned digest (or kernel.org's / ImmortalWrt's own
 `sha256sums`) before it is used, and the finished set must pass `scripts/verify-output.py`
@@ -41,11 +52,11 @@ plus its four regression tests — a build that fails either gate publishes noth
 |---|---|
 | `schedule` (daily 03:00 UTC) | resolves the current versions and builds **only if one changed** since the last successful build |
 | `workflow_dispatch` | manual; can force a rebuild or override the kernel / ImmortalWrt versions and the upstream commit |
-| `push` to `main` | when `scripts/**`, `inputs/**` or the workflow itself changes |
+| `push` to `main` | when `scripts/**`, `assets/**`, `inputs/**` or the workflow itself changes |
 
 The build record lives in `state/last-build.json`, so the daily run is a no-op until a
-dependency actually moves. Override examples for a manual run: `kv_stable=7.3.1`,
-`wrt_ver=25.12.3`, `upstream_ref=<commit>`.
+dependency moves or the local customization (`scripts/**`, `assets/**`) changes. Override
+examples for a manual run: `kv_stable=7.3.1`, `wrt_ver=25.12.3`, `upstream_ref=<commit>`.
 
 ## How it runs
 
@@ -64,6 +75,27 @@ WORK=$PWD bash scripts/ci-build.sh
 
 Useful environment variables: `KV_STABLE`, `KV_LTS`, `WRT_VER`, `MU300_UPSTREAM_REF`,
 `MU300_BUILD_JOBS` (1..8), `MU300_BUILD_IMAGE`, `MU300_KERNEL_MIRRORS`.
+
+## Installing or updating on the device
+
+The release assets are the MU300 set — rootfs tarball, kernel bundles and `mu300-update` —
+not an OpenWrt sysupgrade image. F50/MU300 runs Linux beside Android; install it with the
+upstream [mu300-linux](https://github.com/dikeckaan/mu300-linux) installer or the device
+updater. Never run OpenWrt `sysupgrade` or flash a stock/whole-disk image.
+
+On a device already running a mu300 Linux system (OpenWrt or ImmortalWrt):
+
+```sh
+sudo MU300_REPO=zrxk/f50-immortalwrt MU300_RELEASE=<release-tag> \
+  mu300-update apply openwrt
+reboot
+```
+
+`mu300-update apply` keeps the device on its installed kernel series; choose another with
+`mu300-update kernel <series>` first. For a fresh device, use the mu300-linux installer and
+set `MU300_REPO=zrxk/f50-immortalwrt` and `MU300_RELEASE=<release-tag>`. The rootfs keeps
+the port's own network defaults (it does not copy the x86 build's `192.168.1.2` LAN
+address). Back up the device first and keep Android bootable.
 
 ## Requirements
 

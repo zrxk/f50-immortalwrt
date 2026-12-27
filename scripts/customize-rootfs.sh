@@ -10,6 +10,17 @@ apk --root "$R" add luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn luci-i18n-pack
 apk --root "$R" add --allow-untrusted /custom/themes/luci-theme-argon-2.4.7-r1.apk
 [ -s "$R/www/luci-static/argon/cascade.css" ] || [ -s "$R/www/luci-static/argon/css/cascade.css" ]
 [ -s "$R/www/luci-static/aurora/main.css" ]
+# zrxk fork: use the user's default Argon login background. The stock theme APK ships
+# img/bg1.jpg and the login template points at it; install the custom image as bg1.webp
+# and make the template reference that name.
+[ -s /custom/argon-bg1.webp ] || { echo 'custom Argon background /custom/argon-bg1.webp is missing' >&2; exit 1; }
+mkdir -p "$R/www/luci-static/argon/img"
+cp /custom/argon-bg1.webp "$R/www/luci-static/argon/img/bg1.webp"
+chmod 0644 "$R/www/luci-static/argon/img/bg1.webp"
+ARGON_TPL="$R/usr/share/ucode/luci/template/themes/argon/sysauth.ut"
+[ -s "$ARGON_TPL" ] || { echo 'Argon login template is missing' >&2; exit 1; }
+sed -i 's|img/bg1\.jpg|img/bg1.webp|g' "$ARGON_TPL"
+grep -q 'img/bg1\.webp' "$ARGON_TPL" || { echo 'failed to point the Argon login template at bg1.webp' >&2; exit 1; }
 # Upstream's best-effort multi-name deletion is atomic when owut is absent.
 # Select ONLY installed names. Never force dependencies or edit the APK database.
 DB="$R/lib/apk/db/installed"
