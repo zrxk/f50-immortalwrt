@@ -41,6 +41,11 @@ for name, sha in reused.items():
     with (A / name).open('rb') as f:
         assert hashlib.file_digest(f, 'sha256').hexdigest() == sha, 'Reused input changed: ' + name
 bundles = {}
+# Features the proxy/utility stack needs in the mainline kernels. This harness's bundles
+# carry only the port's out-of-tree vendor modules, so these must be built in; a =m
+# feature would be built in the kernel tree but would not be packaged.
+KERNEL_FEATURES = ('nft_queue', 'nfnetlink_queue', 'netlink_diag', 'dummy', 'act_bpf',
+                   'sch_htb', 'sch_tbf', 'cls_basic', 'xt_TPROXY', 'xt_socket', 'xt_REDIRECT')
 # The file name states which kernel series the flasher installs, so the release
 # inside has to agree with it. The patch level is never written down here: it is
 # read from each bundle (kernel.release, or the vermagic of the verified original
@@ -62,6 +67,13 @@ for name, series in [('mu300-kernel.tar.gz', '5.4.')] + sorted((n, s + '.') for 
                 modules[Path(path).name] = hashlib.sha256(data).hexdigest()
         assert modules, name
         assert release.startswith(series), f'{name} carries kernel release {release}, not {series}*'
+        if not series.startswith('5.4'):
+            builtin = {PurePosixPath(line.strip()).name
+                       for line in tf.extractfile(members['modules.builtin']).read().decode().splitlines()
+                       if line.strip()}
+            missing = [feature for feature in KERNEL_FEATURES
+                       if feature + '.ko' not in builtin]
+            assert not missing, f'{name} lacks built-in kernel features: {missing}'
         bundles[release] = modules
 assert len(bundles) == 1 + len(series_of), f'Bundles must carry distinct kernel releases: {sorted(bundles)}'
 # The updater is the pinned tree's own (with the local adaptations), not the older one of the
@@ -166,4 +178,4 @@ with tarfile.open(A / 'mu300-openwrt-rootfs.tar.gz', 'r:gz') as tf:
             assert Path(path).name in ('regulatory.db', 'regulatory.db.p7s'), path
     root = next(line for line in text('etc/shadow').splitlines() if line.startswith('root:'))
     assert root.split(':')[1] == '!', 'Generic root account must not contain a password/hash'
-print(f'PASS: {len(FILES)} filenames, {len(FILES) - 1} hashes, reused 5.4 identity, the updater (parses, Linux slot, offers {" ".join(sorted(offered))}), all {len(bundles)} matching module sets, release/UI settings, safe upgrade package/file exclusions, the pinned proxy/utility plugin stack, core LuCI and sysupgrade wrapper, generic payload checks')
+print(f'PASS: {len(FILES)} filenames, {len(FILES) - 1} hashes, reused 5.4 identity, the updater (parses, Linux slot, offers {" ".join(sorted(offered))}), all {len(bundles)} matching module sets, the built-in kernel features required by the proxy stack, release/UI settings, safe upgrade package/file exclusions, the pinned proxy/utility plugin stack, core LuCI and sysupgrade wrapper, generic payload checks')

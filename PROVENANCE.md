@@ -32,7 +32,8 @@ they are attached to fixed releases that do not move.
   additional options for the proxy stack (`NETFILTER_NETLINK_QUEUE`, `NFT_QUEUE`,
   `NETLINK_DIAG`, `DUMMY`, `NET_ACT_BPF`, `NET_SCH_HTB`, `NET_SCH_TBF`, `NET_CLS_BASIC`,
   `NETFILTER_XT_TARGET_TPROXY`, `NETFILTER_XT_MATCH_SOCKET`,
-  `NETFILTER_XT_TARGET_REDIRECT`).
+  `NETFILTER_XT_TARGET_REDIRECT`). They are built in (`=y`), because this harness's bundles
+  carry only the port's out-of-tree vendor modules; an in-tree module would not be shipped.
 - Both kernel bundles (`make-bundle.sh`: `Image`, a generic ramdisk, the modules and the
   release marker).
 - The static helpers `mu300-bt-init` and `mu300-keys`, compiled from the port's own
@@ -82,7 +83,8 @@ installer sets one.
 `scripts/verify-output.py` checks the finished set: the expected filenames (one bundle per
 kernel series), digests consistent with `SHA256SUMS`, the reused 5.4 bundle unchanged, the
 updater (parses, Linux slot, offers every shipped series, identical to the rootfs copy), each
-module set byte-identical to the matching bundle (with vermagic agreement), the Chinese
+module set byte-identical to the matching bundle (with vermagic agreement), the built-in
+kernel features required by the proxy stack in every mainline bundle, the Chinese
 translation files, the theme and timezone settings, the pinned proxy/utility package set,
 the Argon login background and its template reference, the quickfile nginx fix, the absence
 of upgrade payloads and of the port's own VPN-module binaries, and the required core

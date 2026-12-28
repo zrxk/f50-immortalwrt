@@ -69,12 +69,15 @@ come from ImmortalWrt 25.12.2; the others are pinned prebuilt release assets in
 | `3proxy` | 0.9.5-r5 | ImmortalWrt 25.12.2 packages feed |
 
 The mainline kernel fragment is extended with the features these packages need (the same
-options the current upstream port enables): `NETFILTER_NETLINK_QUEUE`, `NFT_QUEUE`,
+features the current upstream port enables): `NETFILTER_NETLINK_QUEUE`, `NFT_QUEUE`,
 `NETLINK_DIAG`, `DUMMY`, `NET_ACT_BPF`, `NET_SCH_HTB`, `NET_SCH_TBF`, `NET_CLS_BASIC`, and the
-iptables `TPROXY`/`SOCKET`/`REDIRECT` targets. The upstream config checker fails the build
-if any of them is silently dropped. **Use the default mainline kernel (7.2)** for the proxy
-packages; the vendor 5.4 kernel bundle is reused as-is and does not carry these additions.
-The 6.18 and 7.3 mainline bundles do carry them.
+iptables `TPROXY`/`SOCKET`/`REDIRECT` targets. They are built into the kernel image rather
+than as modules: this harness's kernel bundles carry only the port's out-of-tree vendor
+modules, so an in-tree `=m` feature would be built but never shipped. The upstream config
+checker fails the build if an option is silently dropped, and `verify-output.py` checks the
+built-in feature names in every mainline bundle. **Use the default mainline kernel (7.2)**
+for the proxy packages; the vendor 5.4 kernel bundle is reused as-is and does not carry these
+additions. The 6.18 and 7.3 mainline bundles do carry them.
 
 Not included in this batch: `dae`/`daed`/`luci-app-daede` (they need a BTF/eBPF kernel;
 the current pinned kernel configuration has no BTF, and the daed path on F50 is reported
@@ -145,10 +148,10 @@ set `MU300_REPO=zrxk/f50-immortalwrt` and `MU300_RELEASE=<release-tag>`. The roo
 the port's own network defaults (it does not copy the x86 build's `192.168.1.2` LAN
 address). Back up the device first and keep Android bootable.
 
-`quickfile` pulls `luci-nginx`. The official `nginx-mod-luci` uci-defaults switches LuCI
-from uhttpd to nginx/uwsgi on first boot, and `99-fix-nginx-quickfile` adds the nginx
-server that includes quickfile's locations. Use the default 7.2 mainline kernel for the
-proxy stack; the 5.4 vendor kernel bundle does not carry the extra kernel features.
+`quickfile` pulls `luci-nginx`; `99-fix-nginx-quickfile` adds the nginx `_lan` server that
+includes quickfile's locations and ensures nginx/uwsgi are enabled and uhttpd is disabled.
+Use the default 7.2 mainline kernel for the proxy stack; the 5.4 vendor kernel bundle does
+not carry the extra kernel features.
 
 ## Requirements
 

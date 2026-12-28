@@ -166,9 +166,12 @@ git -C "$SRC" rev-parse HEAD | grep -qx "$UPSTREAM_REF" || die "could not check 
 
 # zrxk fork: the proxy packages installed into the rootfs need a few mainline kernel
 # facilities that the pinned mu300 fragment does not enable. These are the same
-# options the current upstream port enables for the same features. The upstream
+# features the current upstream port enables, but built in (=y) rather than =m:
+# this harness's kernel bundles carry only the port's out-of-tree vendor modules,
+# so an in-tree =m feature would be built but never reach the device. The upstream
 # build.sh checks every option it takes from the fragment and fails the build if
-# one was dropped, so a kernel feature cannot silently disappear.
+# one was dropped, and verify-output.py checks the built-in feature names in every
+# mainline bundle.
 MAINLINE_CFG=$SRC/upstream/mu300-mainline.config
 python3 - "$MAINLINE_CFG" <<'PY'
 import sys
@@ -176,15 +179,15 @@ path = sys.argv[1]
 want = [
     'CONFIG_NETFILTER_NETLINK_QUEUE=y',
     'CONFIG_NFT_QUEUE=y',
-    'CONFIG_NETLINK_DIAG=m',
-    'CONFIG_DUMMY=m',
-    'CONFIG_NET_ACT_BPF=m',
-    'CONFIG_NET_SCH_HTB=m',
-    'CONFIG_NET_SCH_TBF=m',
-    'CONFIG_NET_CLS_BASIC=m',
-    'CONFIG_NETFILTER_XT_TARGET_TPROXY=m',
-    'CONFIG_NETFILTER_XT_MATCH_SOCKET=m',
-    'CONFIG_NETFILTER_XT_TARGET_REDIRECT=m',
+    'CONFIG_NETLINK_DIAG=y',
+    'CONFIG_DUMMY=y',
+    'CONFIG_NET_ACT_BPF=y',
+    'CONFIG_NET_SCH_HTB=y',
+    'CONFIG_NET_SCH_TBF=y',
+    'CONFIG_NET_CLS_BASIC=y',
+    'CONFIG_NETFILTER_XT_TARGET_TPROXY=y',
+    'CONFIG_NETFILTER_XT_MATCH_SOCKET=y',
+    'CONFIG_NETFILTER_XT_TARGET_REDIRECT=y',
 ]
 text = open(path).read()
 lines = text.splitlines()
