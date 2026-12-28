@@ -3,6 +3,7 @@
 /kernel-src/
 /inputs/*
 !/inputs/pins.json
+!/inputs/packages.json
 /custom/
 /dist/
 *.log

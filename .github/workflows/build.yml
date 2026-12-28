@@ -169,7 +169,7 @@ jobs:
           last=$(python3 -c 'import json;print(json.load(open("state/last-build.json"))["key"])' 2>/dev/null || echo none)
           # zrxk fork: include the local customization in the build identity, so changing
           # the Argon background or the customization scripts triggers a rebuild.
-          custom_key=$(find scripts assets -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          custom_key=$(find scripts assets inputs -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
           key="$rel/$lts/$ref/$custom_key"
           echo "key=$key" >> "$GITHUB_OUTPUT"
           echo "rel=$rel" >> "$GITHUB_OUTPUT"
@@ -286,6 +286,10 @@ jobs:
           updater with this repository's adaptations (scripts/local-adaptations.patch), the same
           file the rootfs carries. Devices stay on their kernel; an opt-in kernel is installed
           only by \`mu300-update kernel <series>\`.
+          This build also contains the zrxk fork's proxy/utility stack: passwall, passwall2,
+          ssr-plus, honk, quickfile, nikki and adguardhome, plus the custom Argon login background.
+          Use the default mainline kernel (7.2) for these packages; the vendor 5.4 kernel does not
+          carry the additional kernel features they use.
           Every file here passed \`scripts/verify-output.py\` and its regression tests.
           See PROVENANCE.md in the repository.
 

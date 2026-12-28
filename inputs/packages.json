@@ -1,0 +1,125 @@
+{
+  "note": "Pinned prebuilt packages for the zrxk fork's proxy/utility stack. The official feed packages (passwall, adguardhome, 3proxy) are installed by name and are not listed here; the LuCI app for adguardhome is the sirpdboy release listed below. Every URL is an upstream release asset and every digest is the SHA-256 of the downloaded file; archives are extracted member by member and each extracted member is checked too.",
+  "apks": [
+    {
+      "file": "luci-app-passwall2-26.12.1-r1.apk",
+      "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-app-passwall2-26.12.1-r1.apk",
+      "sha256": "f82ceccaf316391841c36194486ef2f8f0ffd7832b86ed6946face1134ac5287"
+    },
+    {
+      "file": "luci-i18n-passwall2-zh-cn-26.12.1.apk",
+      "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-zh-cn-26.12.1.apk",
+      "sha256": "5f31aa84f11973f4dbf0825b79d67af221e112f637f6c1d75d6476d069e64e7c"
+    },
+    {
+      "file": "luci-app-ssr-plus-198-r8.apk",
+      "url": "https://github.com/fw876/helloworld/releases/download/v198.8/luci-app-ssr-plus-198-r8.apk",
+      "sha256": "42991eb1cbebaf2245b541a75967670a8f80f8a258a12e2998a0a864d3fe8f8e"
+    },
+    {
+      "file": "luci-i18n-ssr-plus-zh-cn-26.347.32252.b4f2791.apk",
+      "url": "https://github.com/fw876/helloworld/releases/download/v198.8/luci-i18n-ssr-plus-zh-cn-26.347.32252.b4f2791.apk",
+      "sha256": "b1b1389a21d58b91492ab40d3cfc46a2bc9d2d1135bd45a0378227e54f092c97"
+    },
+    {
+      "file": "mihomo-1.19.35-r5_aarch64_generic.apk",
+      "url": "https://github.com/fw876/helloworld/releases/download/v198.8/mihomo-1.19.35-r5_aarch64_generic.apk",
+      "sha256": "134e159954486e3a4d4aae626da17077acfefcf7fc11fd5ebee17c8c4f7a77ab"
+    },
+    {
+      "file": "xray-core-26.11.9-r7_aarch64_generic.apk",
+      "url": "https://github.com/fw876/helloworld/releases/download/v198.8/xray-core-26.11.9-r7_aarch64_generic.apk",
+      "sha256": "d2ac12b559910b392d46d32af98def569c61e89c2918ec6d1bf9328e77db43e9"
+    },
+    {
+      "file": "dns2tcp-1.1.2-r3_aarch64_generic.apk",
+      "url": "https://github.com/fw876/helloworld/releases/download/v198.8/dns2tcp-1.1.2-r3_aarch64_generic.apk",
+      "sha256": "9614b93065854b9086c28a913ff35958ddadc8c40c8b2176c6c02a01c13071a3"
+    },
+    {
+      "file": "ipt2socks-1.1.4-r2_aarch64_generic.apk",
+      "url": "https://github.com/fw876/helloworld/releases/download/v198.8/ipt2socks-1.1.4-r2_aarch64_generic.apk",
+      "sha256": "53f4a0f76788b8d0d9a95eee2b7cc6f40ad9cf0325c86fc58794fab60145bd43"
+    },
+    {
+      "file": "luci-app-adguardhome-1.1.1-r1.apk",
+      "url": "https://github.com/sirpdboy/luci-app-adguardhome/releases/download/v1.1.1/luci-app-adguardhome-1.1.1-r1.apk",
+      "sha256": "2014ed3b1c4dbdc6af96353899d97ba6ac6fb7b27f23b130c108205fb2982c21"
+    },
+    {
+      "file": "luci-i18n-adguardhome-zh-cn-0.apk",
+      "url": "https://github.com/sirpdboy/luci-app-adguardhome/releases/download/v1.1.1/luci-i18n-adguardhome-zh-cn-0.apk",
+      "sha256": "3da1e35776b0f4dcd79a9b532f6ea3403f923e24978687a5e3ed518b222fdae8"
+    },
+    {
+      "file": "lua-neturl-1.3.1-r1.apk",
+      "url": "https://github.com/fw876/helloworld/releases/download/v198.8/lua-neturl-1.3.1-r1.apk",
+      "sha256": "f0c794aa8d49dc218b5a25824b35f9d0e09bb277e978826daef797b7c92aefce"
+    },
+    {
+      "file": "honk-2026.12.24-r1-aarch64_generic.apk",
+      "url": "https://github.com/kenzok8/openwrt-honk/releases/download/v2026.12.24.1/honk-2026.12.24-r1-aarch64_generic.apk",
+      "sha256": "bc92527d268f9277d9e03d1a7be3becdc2f3afdc19099546ad1970adca4ae087"
+    },
+    {
+      "file": "luci-app-honk-2026.12.24.1-r1-aarch64_generic.apk",
+      "url": "https://github.com/kenzok8/openwrt-honk/releases/download/v2026.12.24.1/luci-app-honk-2026.12.24.1-r1-aarch64_generic.apk",
+      "sha256": "40e3b9107022d64dd5f30249e20d54871c1c4649222856ccebc74997b7daa039"
+    },
+    {
+      "file": "quickfile-1.0.16-r1-aarch64_generic.apk",
+      "url": "https://github.com/wkccd/quickfile/releases/download/v2026.05.23/quickfile-1.0.16-r1-aarch64_generic.apk",
+      "sha256": "e0b4d2814d6af110452efe81b11f26f9861d3ac8eefc4f1e96df94231eb08e7c"
+    },
+    {
+      "file": "luci-app-quickfile-1.0.0-r1-aarch64_generic.apk",
+      "url": "https://github.com/wkccd/quickfile/releases/download/v2026.05.23/luci-app-quickfile-1.0.0-r1-aarch64_generic.apk",
+      "sha256": "26dd39abab6b07245a58269bcabbb88e51f4b44f8e048b9dddfca769ece681f7"
+    },
+    {
+      "file": "luci-i18n-quickfile-zh-cn-26.143.10947.48a92b8-aarch64_generic.apk",
+      "url": "https://github.com/wkccd/quickfile/releases/download/v2026.05.23/luci-i18n-quickfile-zh-cn-26.143.10947.48a92b8-aarch64_generic.apk",
+      "sha256": "6bddc5a779e57944fa291f2cacc63e55657a5247462a3d2dc94a990482f7f160"
+    }
+  ],
+  "archives": [
+    {
+      "file": "packages_apk_aarch64_generic.zip",
+      "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/packages_apk_aarch64_generic.zip",
+      "sha256": "5ed99163176aca539fc43dd6d8e7f53b9d7fa81ab6e64d9b021ceccf5fd2f592",
+      "members": [
+        {
+          "file": "shadowsocksr-libev-ssr-local-2.5.6-r13.apk",
+          "sha256": "af5cacce9e77cb57bbc676a43297c480c7eb3424d6ee579cfc76c669db479209"
+        },
+        {
+          "file": "shadowsocksr-libev-ssr-redir-2.5.6-r13.apk",
+          "sha256": "7c0dade73f74c1db89d553dbb10c7fc122f845c08c9b3094f942224a7b9fa213"
+        },
+        {
+          "file": "shadowsocksr-libev-ssr-server-2.5.6-r13.apk",
+          "sha256": "6550ed1bf9929cc9cf076ff8a873acbdfc35f3b00fbe54ebf47ce09e7debb2fe"
+        }
+      ]
+    },
+    {
+      "file": "nikki_aarch64_generic-openwrt-25.12.tar.gz",
+      "url": "https://github.com/nikkinikki-org/OpenWrt-nikki/releases/download/v1.27.0/nikki_aarch64_generic-openwrt-25.12.tar.gz",
+      "sha256": "49085757e0ed11c1d380cd3e56a386295c6fd15addf6b677b467e89af2406362",
+      "members": [
+        {
+          "file": "nikki-2026.12.12-r1.apk",
+          "sha256": "28ad9a36f94cb3d7add037f0ed756538fdd0e7a22c5fb04d40d4619e1f5d82fa"
+        },
+        {
+          "file": "luci-app-nikki-1.27.0-r1.apk",
+          "sha256": "bc4290bdb532b5020f81e6d16f1ebd07d2e55b81ee00d24829d156a0b8cf7379"
+        },
+        {
+          "file": "luci-i18n-nikki-zh-cn-26.346.40537~2f47af5.apk",
+          "sha256": "e968b2fdabdd00d22f11654b701608464aa9fbdefc8ed8372c21ddacdf8d1571"
+        }
+      ]
+    }
+  ]
+}

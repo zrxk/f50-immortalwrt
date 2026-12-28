@@ -74,6 +74,14 @@ done
 cmp "$R/sbin/sysupgrade" /in/overlay/usr/libexec/mu300-sysupgrade
 unexpected=$(find "$R" \( -iname '*attendedsysupgrade*' -o -name owut -o -name 'owut.*' -o -name 11_upgrades.js -o -name ujail \) -print)
 [ -z "$unexpected" ] || { echo "Forbidden online-upgrade/jail payload: $unexpected" >&2; exit 1; }
+# zrxk fork: proxy/utility packages. The official ImmortalWrt feeds provide the signed
+# packages; the pinned prebuilt APKs in /custom/packages come from their upstream releases
+# (see inputs/packages.json). One transaction lets the solver satisfy the shared
+# dependencies (xray-core, sing-box, mihomo, ...).
+apk --root "$R" add --allow-untrusted \
+    luci-app-passwall luci-i18n-passwall-zh-cn \
+    adguardhome 3proxy \
+    /custom/packages/*.apk
 uci -c "$R/etc/config" set luci.main.lang=zh_cn
 uci -c "$R/etc/config" set luci.main.mediaurlbase=/luci-static/argon
 uci -c "$R/etc/config" set luci.main.resourcebase=/luci-static/resources
@@ -111,6 +119,9 @@ uci commit system
 exit 0
 EOF
 chmod 755 "$R/etc/uci-defaults/99-mu300-immortal-localization"
+# quickfile needs an nginx server that includes conf.d/*.locations.
+cp /custom/99-fix-nginx-quickfile "$R/etc/uci-defaults/99-fix-nginx-quickfile"
+chmod 755 "$R/etc/uci-defaults/99-fix-nginx-quickfile"
 # Exact release identity and vermagic come from the distributed bundles, not guesses.
 # Validate every module; copying does NOT relax upstream package/vermagic checks.
 # One /custom/modules-<series> per kernel of the release (5.4, the LTS, the primary mainline
@@ -135,6 +146,22 @@ for input in /custom/modules-*; do
     for f in modules.builtin modules.builtin.modinfo; do
         [ ! -f "$input/$f" ] || cp "$input/$f" "$R/lib/modules/$krel/"
     done
+done
+# The kmod-* packages pulled from the armsr feed install modules for the armsr
+# kernel (6.12.x). Those cannot load on the MU300 kernels, and the MU300 bundles
+# above carry the features actually needed. Keep only the releases of those bundles.
+keep=
+for input in /custom/modules-*; do
+    [ -d "$input" ] || continue
+    keep="$keep $(cat "$input/kernel.release")"
+done
+for d in "$R"/lib/modules/*; do
+    [ -d "$d" ] || continue
+    rel=${d##*/}
+    case " $keep " in
+        *" $rel "*) ;;
+        *) rm -rf "$d" ;;
+    esac
 done
 # Generic distributable: no device imports or credentials. Upstream installers
 # set local accounts later. Do not change mu300-update's network/apply behaviour.

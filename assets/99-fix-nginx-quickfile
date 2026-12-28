@@ -1,0 +1,25 @@
+#!/bin/sh
+# quickfile 需要一个把 /etc/nginx/conf.d/*.locations 引入的默认 server。
+# 官方 60_nginx-luci-support 只生成 luci.locations，不会自动创建 _lan server；
+# 这里在首次启动时补齐配置并重启 nginx（与 x86 固件中的同名脚本一致）。
+uci set nginx.global.uci_enable='true'
+
+uci del nginx._lan >/dev/null 2>&1
+uci del nginx._redirect2ssl >/dev/null 2>&1
+
+uci add nginx server
+uci rename nginx.@server[-1]='_lan'
+
+uci set nginx._lan.server_name='_lan'
+uci add_list nginx._lan.listen='80 default_server'
+uci add_list nginx._lan.listen='[::]:80 default_server'
+uci add_list nginx._lan.include='conf.d/*.locations'
+uci set nginx._lan.access_log='off; # logd openwrt'
+
+uci commit nginx
+
+if [ -x /etc/init.d/nginx ]; then
+	/etc/init.d/nginx restart >/dev/null 2>&1 || true
+fi
+
+exit 0

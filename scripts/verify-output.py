@@ -104,6 +104,22 @@ with tarfile.open(A / 'mu300-openwrt-rootfs.tar.gz', 'r:gz') as tf:
             'luci-mod-status', 'luci-mod-system', 'luci-app-firewall', 'luci-app-package-manager',
             'firewall4', 'netifd', 'procd', 'rpcd', 'uhttpd', 'dnsmasq-full'}
     assert core <= packages, f'Missing core packages: {core - packages}'
+    # zrxk fork: the proxy/utility stack that the rootfs assembly installs.
+    plugins = {
+        'luci-app-passwall', 'luci-i18n-passwall-zh-cn',
+        'luci-app-passwall2', 'luci-i18n-passwall2-zh-cn',
+        'luci-app-ssr-plus', 'luci-i18n-ssr-plus-zh-cn',
+        'luci-app-honk', 'honk',
+        'quickfile', 'luci-app-quickfile', 'luci-i18n-quickfile-zh-cn',
+        'luci-app-nikki', 'nikki', 'luci-i18n-nikki-zh-cn',
+        'luci-app-adguardhome', 'luci-i18n-adguardhome-zh-cn', 'adguardhome',
+        'luci-nginx', 'nginx-ssl', 'nginx-mod-luci',
+        'mihomo', 'xray-core', 'sing-box', '3proxy',
+        'dns2tcp', 'ipt2socks', 'lua-neturl',
+        'shadowsocksr-libev-ssr-local', 'shadowsocksr-libev-ssr-redir',
+        'shadowsocksr-libev-ssr-server',
+    }
+    assert plugins <= packages, f'Missing plugin packages: {sorted(plugins - packages)}'
     assert tf.extractfile(members['opt/mu300/bin/mu300-update']).read() == (A / 'mu300-update').read_bytes(), \
         'The rootfs carries another mu300-update than the release'
     assert members['sbin/sysupgrade'].isfile(), 'Project sysupgrade must be a regular file'
@@ -132,6 +148,7 @@ with tarfile.open(A / 'mu300-openwrt-rootfs.tar.gz', 'r:gz') as tf:
         '87b26941ee2a5499f719c8ac63505de7cb2a48594db9dbef2406092ea0225e6c', 'Custom Argon background changed'
     assert 'img/bg1.webp' in text('usr/share/ucode/luci/template/themes/argon/sysauth.ut'), \
         'Argon login template does not use img/bg1.webp'
+    assert 'etc/uci-defaults/99-fix-nginx-quickfile' in members, 'quickfile nginx server fix missing'
     for translation in ('base', 'firewall', 'package-manager'):
         assert f'usr/lib/lua/luci/i18n/{translation}.zh-cn.lmo' in members, translation
     assert members['usr/bin/wget'].issym() and members['usr/bin/wget'].linkname == '/bin/uclient-fetch', 'Build-only wget wrapper leaked'
@@ -149,4 +166,4 @@ with tarfile.open(A / 'mu300-openwrt-rootfs.tar.gz', 'r:gz') as tf:
             assert Path(path).name in ('regulatory.db', 'regulatory.db.p7s'), path
     root = next(line for line in text('etc/shadow').splitlines() if line.startswith('root:'))
     assert root.split(':')[1] == '!', 'Generic root account must not contain a password/hash'
-print(f'PASS: {len(FILES)} filenames, {len(FILES) - 1} hashes, reused 5.4 identity, the updater (parses, Linux slot, offers {" ".join(sorted(offered))}), all {len(bundles)} matching module sets, release/UI settings, safe upgrade package/file exclusions, core LuCI and sysupgrade wrapper, generic payload checks')
+print(f'PASS: {len(FILES)} filenames, {len(FILES) - 1} hashes, reused 5.4 identity, the updater (parses, Linux slot, offers {" ".join(sorted(offered))}), all {len(bundles)} matching module sets, release/UI settings, safe upgrade package/file exclusions, the pinned proxy/utility plugin stack, core LuCI and sysupgrade wrapper, generic payload checks')

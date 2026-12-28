@@ -164,6 +164,53 @@ if [ -f "$PATCH" ]; then
 fi
 git -C "$SRC" rev-parse HEAD | grep -qx "$UPSTREAM_REF" || die "could not check out $UPSTREAM_REF"
 
+# zrxk fork: the proxy packages installed into the rootfs need a few mainline kernel
+# facilities that the pinned mu300 fragment does not enable. These are the same
+# options the current upstream port enables for the same features. The upstream
+# build.sh checks every option it takes from the fragment and fails the build if
+# one was dropped, so a kernel feature cannot silently disappear.
+MAINLINE_CFG=$SRC/upstream/mu300-mainline.config
+python3 - "$MAINLINE_CFG" <<'PY'
+import sys
+path = sys.argv[1]
+want = [
+    'CONFIG_NETFILTER_NETLINK_QUEUE=y',
+    'CONFIG_NFT_QUEUE=y',
+    'CONFIG_NETLINK_DIAG=m',
+    'CONFIG_DUMMY=m',
+    'CONFIG_NET_ACT_BPF=m',
+    'CONFIG_NET_SCH_HTB=m',
+    'CONFIG_NET_SCH_TBF=m',
+    'CONFIG_NET_CLS_BASIC=m',
+    'CONFIG_NETFILTER_XT_TARGET_TPROXY=m',
+    'CONFIG_NETFILTER_XT_MATCH_SOCKET=m',
+    'CONFIG_NETFILTER_XT_TARGET_REDIRECT=m',
+]
+text = open(path).read()
+lines = text.splitlines()
+present = {line.split('=', 1)[0] for line in lines if line.startswith('CONFIG_')}
+missing = []
+for item in want:
+    key = item.split('=', 1)[0]
+    if key in present:
+        continue
+    replaced = False
+    for i, line in enumerate(lines):
+        if line == f'# {key} is not set':
+            lines[i] = item
+            replaced = True
+            break
+    if replaced:
+        continue
+    if item not in lines:
+        missing.append(item)
+if missing:
+    text = '\n'.join(lines).rstrip('\n') + '\n' + '\n'.join(missing) + '\n'
+else:
+    text = '\n'.join(lines).rstrip('\n') + '\n'
+open(path, 'w').write(text)
+PY
+
 REL=immortalwrt-$WRT_VER-k$KV_STABLE
 for v in $KV_EXTRA; do REL=$REL-k$v; done   # as the workflow names it
 ASSETS=$OUT/$REL/assets/v$WRT_VER
@@ -269,6 +316,60 @@ for v in $KV_EXTRA; do
     grep -q "^KERNELS=\".* ${v%.*}\( .*\)\?\"$" "$UPDATER" || die "mu300-update does not offer kernel ${v%.*}"
 done
 
+# ---------------------------------------------------------------- plugin packages
+# The official feed packages (passwall, adguardhome, 3proxy) are installed by name in
+# customize-rootfs.sh. The packages below are not in ImmortalWrt's 25.12.2 feed, so they
+# come from their upstream releases; every asset/digest is pinned in inputs/packages.json.
+say "prebuilt plugin packages"
+PLUGINS=$IN/plugins
+rm -rf "$PLUGINS"
+mkdir -p "$PLUGINS"
+python3 - "$HERE/inputs/packages.json" <<'PY' > "$WORK/plugin-downloads.txt"
+import json, sys
+spec = json.load(open(sys.argv[1]))
+for item in spec.get('apks', []):
+    print(item['sha256'], item['url'], item['file'])
+for item in spec.get('archives', []):
+    print(item['sha256'], item['url'], item['file'])
+PY
+while read -r sha url file; do
+    fetch_checked "$url" "$PLUGINS/$file" "$sha"
+done < "$WORK/plugin-downloads.txt"
+python3 - "$HERE/inputs/packages.json" "$PLUGINS" <<'PY'
+import hashlib, json, os, sys, tarfile, zipfile
+spec = json.load(open(sys.argv[1]))
+dest = sys.argv[2]
+for arc in spec.get('archives', []):
+    path = os.path.join(dest, arc['file'])
+    members = {m['file']: m['sha256'] for m in arc['members']}
+    if arc['file'].endswith('.zip'):
+        with zipfile.ZipFile(path) as z:
+            for name, sha in members.items():
+                data = z.read(name)
+                got = hashlib.sha256(data).hexdigest()
+                if got != sha:
+                    raise SystemExit(f'{name}: sha256 {got}, expected {sha}')
+                with open(os.path.join(dest, name), 'wb') as out:
+                    out.write(data)
+    elif arc['file'].endswith('.tar.gz'):
+        with tarfile.open(path, 'r:gz') as t:
+            entries = {m.name.removeprefix('./'): m for m in t.getmembers()}
+            for name, sha in members.items():
+                member = entries.get(name)
+                if member is None:
+                    raise SystemExit(f'{arc["file"]}: missing {name}')
+                data = t.extractfile(member).read()
+                got = hashlib.sha256(data).hexdigest()
+                if got != sha:
+                    raise SystemExit(f'{name}: sha256 {got}, expected {sha}')
+                with open(os.path.join(dest, name), 'wb') as out:
+                    out.write(data)
+    else:
+        raise SystemExit(f'{arc["file"]}: unsupported archive format')
+    os.unlink(path)
+PY
+printf '  %s prebuilt APKs ready\n' "$(ls "$PLUGINS"/*.apk | wc -l)"
+
 # ---------------------------------------------------------------- static helpers
 say "static helpers ($STATIC_CC)"
 # Run as the invoking user: the container writes into the workspace, and files owned by
@@ -346,6 +447,9 @@ rm -rf "$C"
 mkdir -p "$C/themes" "$C/modules-5.4" "$C/modules-$KV_LTS_SERIES" "$C/modules-$KV_STABLE_SERIES"
 cp "$HERE/scripts/customize-rootfs.sh" "$C/"
 cp "$HERE/assets/argon-bg1.webp" "$C/"          # zrxk fork: default Argon login background
+cp "$HERE/assets/99-fix-nginx-quickfile" "$C/"  # zrxk fork: nginx server for quickfile
+mkdir -p "$C/packages"
+cp "$IN"/plugins/*.apk "$C/packages/"
 cp "$IN"/themes/*.apk "$C/themes/"
 cp -a "$IN/out/." "$C/modules-5.4/"                                          # 5.4: reused modules
 cp -a "$SRC/upstream/out/." "$C/modules-$KV_LTS_SERIES/"                     # LTS: fresh build
